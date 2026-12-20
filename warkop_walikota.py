@@ -34,6 +34,23 @@ class EgiSorting:
                 break
             i += 1
 
+    def egi_selection_sort_omzet(self, daftar):
+        # daftar berisi [no_struk, total, ringkasan]; urut total terbesar
+        n = len(daftar)
+        i = 0
+        while i < n - 1:
+            idx_maks = i
+            j = i + 1
+            while j < n:
+                if daftar[j][1] > daftar[idx_maks][1]:
+                    idx_maks = j
+                j += 1
+            if idx_maks != i:
+                temp = daftar[i]
+                daftar[i] = daftar[idx_maks]
+                daftar[idx_maks] = temp
+            i += 1
+
 
 # ----------------------------------------------------------------------
 # DEMO SEMENTARA (dihapus saat digabung dengan modul Ria dan Fadil)
@@ -44,8 +61,18 @@ menu = [
     [107, "Pisang Epe Cokelat Keju", "Makanan", 18000, 5],
     [101, "Jalangkote (isi 3)", "Makanan", 10000, 12],
 ]
+transaksi = [
+    [1, 20000, "2x Jalangkote (isi 3)"],
+    [2, 45000, "3x Kopi Susu Gula Aren"],
+    [3, 12000, "1x Es Teh Tarik"],
+]
 sorter = EgiSorting()
 sorter.egi_bubble_sort_nama_za(menu)
 print("=== MENU URUT NAMA Z-A (Bubble Sort) ===")
 for m in menu:
     print(str(m[0]) + " | " + m[1])
+
+sorter.egi_selection_sort_omzet(transaksi)
+print("\n=== TRANSAKSI OMZET TERBESAR (Selection Sort) ===")
+for t in transaksi:
+    print("Struk #" + str(t[0]) + " | " + str(t[1]))
