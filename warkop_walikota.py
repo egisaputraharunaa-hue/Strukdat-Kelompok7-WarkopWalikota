@@ -130,6 +130,91 @@ class RiaMenuCircularLinkedList:
 
 
 # ======================================================================
+# MODUL 3 BAGIAN A - ANGGOTA 1 (RIA): STACK UNDO ITEM
+# ======================================================================
+class RiaItemNode:
+    def __init__(self, kode, nama, kategori, harga, jumlah):
+        self.kode = kode
+        self.nama = nama
+        self.kategori = kategori
+        self.harga = harga
+        self.jumlah = jumlah
+        self.next = None  # pointer ke item di bawahnya
+
+
+class RiaUndoStack:
+    def __init__(self):
+        self.top = None
+        self.ukuran = 0
+
+    def ria_kosong(self):
+        return self.top is None
+
+    def ria_push(self, kode, nama, kategori, harga, jumlah):
+        baru = RiaItemNode(kode, nama, kategori, harga, jumlah)
+        baru.next = self.top  # node baru menunjuk top lama
+        self.top = baru       # top pindah ke node baru
+        self.ukuran += 1
+
+    def ria_pop(self):
+        if self.top is None:
+            return None
+        node = self.top
+        self.top = self.top.next  # top turun satu node
+        node.next = None
+        self.ukuran -= 1
+        return node
+
+    def ria_peek(self):
+        return self.top
+
+    def ria_total(self):
+        total = 0
+        cur = self.top
+        while cur is not None:
+            total += cur.harga * cur.jumlah
+            cur = cur.next
+        return total
+
+    def ria_ada_minuman(self):
+        cur = self.top
+        while cur is not None:
+            if cur.kategori == "Minuman":
+                return True
+            cur = cur.next
+        return False
+
+    def ria_ringkasan(self):
+        # Teks ringkasan item berurutan dari yang pertama diinput
+        teks = ""
+        cur = self.top
+        while cur is not None:
+            bagian = str(cur.jumlah) + "x " + cur.nama
+            if teks == "":
+                teks = bagian
+            else:
+                teks = bagian + ", " + teks
+            cur = cur.next
+        return teks
+
+    def ria_kosongkan(self):
+        self.top = None
+        self.ukuran = 0
+
+    def ria_tampilkan_keranjang(self):
+        print("\n--- KERANJANG (item terbaru di atas) ---")
+        if self.top is None:
+            print("(kosong)")
+            return
+        cur = self.top
+        while cur is not None:
+            print(str(cur.jumlah) + "x " + cur.nama + " = " +
+                  ria_format_rupiah(cur.harga * cur.jumlah))
+            cur = cur.next
+        print("TOTAL: " + ria_format_rupiah(self.ria_total()))
+
+
+# ======================================================================
 # MODUL 4 - ANGGOTA 3 (EGI): SORTING MANUAL + LAPORAN FILE I/O
 # ======================================================================
 class EgiSorting:
@@ -203,3 +288,11 @@ menu.ria_tampilkan_katalog()
 print("Jumlah node menu aktif: " + str(menu.ria_count_nodes()))
 termahal = menu.ria_cari_termahal()
 print("Menu termahal: " + termahal.nama + " (" + ria_format_rupiah(termahal.harga) + ")")
+
+keranjang = RiaUndoStack()
+keranjang.ria_push(101, "Jalangkote (isi 3)", "Makanan", 10000, 2)
+keranjang.ria_push(104, "Kopi Susu Gula Aren", "Minuman", 15000, 1)
+keranjang.ria_tampilkan_keranjang()
+item = keranjang.ria_pop()
+print("Undo: " + str(item.jumlah) + "x " + item.nama + " dibatalkan")
+keranjang.ria_tampilkan_keranjang()
