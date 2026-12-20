@@ -12,7 +12,7 @@
 
 
 # ======================================================================
-# MODUL 4 - ANGGOTA 3 (EGI): SORTING MANUAL
+# MODUL 4 - ANGGOTA 3 (EGI): SORTING MANUAL + LAPORAN FILE I/O
 # ======================================================================
 class EgiSorting:
     def egi_bubble_sort_nama_za(self, daftar):
@@ -51,6 +51,26 @@ class EgiSorting:
                 daftar[idx_maks] = temp
             i += 1
 
+    def egi_simpan_laporan(self, transaksi):
+        # Urutkan omzet terbesar, lalu tulis ke file laporan
+        self.egi_selection_sort_omzet(transaksi)
+        total_omzet = 0
+        for t in transaksi:
+            total_omzet += t[1]
+
+        file = open("laporan_warkop_walikota.txt", "w")
+        file.write("LAPORAN WARKOP WALIKOTA - OMZET TERBESAR\n")
+        file.write("=========================================\n")
+        urut = 1
+        for t in transaksi:
+            file.write(str(urut) + ". Struk #" + str(t[0]) + " | Rp " +
+                       str(t[1]) + " | " + t[2] + "\n")
+            urut += 1
+        file.write("-----------------------------------------\n")
+        file.write("Jumlah transaksi : " + str(len(transaksi)) + "\n")
+        file.write("TOTAL OMZET      : Rp " + str(total_omzet) + "\n")
+        file.close()
+
 
 # ----------------------------------------------------------------------
 # DEMO SEMENTARA (dihapus saat digabung dengan modul Ria dan Fadil)
@@ -72,7 +92,5 @@ print("=== MENU URUT NAMA Z-A (Bubble Sort) ===")
 for m in menu:
     print(str(m[0]) + " | " + m[1])
 
-sorter.egi_selection_sort_omzet(transaksi)
-print("\n=== TRANSAKSI OMZET TERBESAR (Selection Sort) ===")
-for t in transaksi:
-    print("Struk #" + str(t[0]) + " | " + str(t[1]))
+sorter.egi_simpan_laporan(transaksi)
+print("\nLaporan disimpan ke laporan_warkop_walikota.txt")
