@@ -215,6 +215,74 @@ class RiaUndoStack:
 
 
 # ======================================================================
+# ANGGOTA 1 (RIA): MENU KASIR AWAL (front-office, modul Ria saja)
+# ======================================================================
+def ria_jalankan_kasir_awal():
+    menu = RiaMenuCircularLinkedList()
+    menu.ria_tambah_menu(104, "Kopi Susu Gula Aren", "Minuman", 15000, 10)
+    menu.ria_tambah_menu(102, "Es Teh Tarik", "Minuman", 12000, 8)
+    menu.ria_tambah_menu(107, "Pisang Epe Cokelat Keju", "Makanan", 18000, 5)
+    menu.ria_tambah_menu(101, "Jalangkote (isi 3)", "Makanan", 10000, 12)
+    keranjang = RiaUndoStack()
+
+    while True:
+        print("\n========== KASIR WARKOP WALIKOTA ==========")
+        print("1. Lihat katalog menu")
+        print("2. Tambah item ke keranjang")
+        print("3. Undo item terakhir")
+        print("4. Lihat keranjang")
+        print("5. Info menu (jumlah node & termahal)")
+        print("0. Keluar")
+        pilih = ria_baca_angka("Pilih: ")
+
+        if pilih == 1:
+            menu.ria_tampilkan_katalog()
+
+        elif pilih == 2:
+            menu.ria_tampilkan_katalog()
+            kode = ria_baca_angka("Kode menu: ")
+            node = menu.ria_cari_menu(kode)
+            if node is None:
+                print("Kode menu tidak ditemukan.")
+                continue
+            jumlah = ria_baca_angka("Jumlah porsi: ")
+            if jumlah <= 0:
+                print("Jumlah tidak valid.")
+            elif menu.ria_kurangi_stok(kode, jumlah):
+                keranjang.ria_push(node.kode, node.nama, node.kategori,
+                                   node.harga, jumlah)
+                print("Ditambahkan: " + str(jumlah) + "x " + node.nama)
+            else:
+                print("Stok tidak cukup (sisa " + str(node.stok) + ").")
+
+        elif pilih == 3:
+            item = keranjang.ria_pop()
+            if item is None:
+                print("Keranjang kosong, tidak ada yang di-undo.")
+            else:
+                menu.ria_kembalikan_stok(item.kode, item.jumlah)
+                print("Undo: " + str(item.jumlah) + "x " + item.nama +
+                      " dibatalkan, stok dikembalikan.")
+
+        elif pilih == 4:
+            keranjang.ria_tampilkan_keranjang()
+
+        elif pilih == 5:
+            print("Jumlah node menu aktif: " + str(menu.ria_count_nodes()))
+            t = menu.ria_cari_termahal()
+            if t is not None:
+                print("Menu termahal: " + t.nama + " (" +
+                      ria_format_rupiah(t.harga) + ")")
+
+        elif pilih == 0:
+            print("Sampai jumpa!")
+            break
+
+        else:
+            print("Pilihan tidak valid.")
+
+
+# ======================================================================
 # MODUL 4 - ANGGOTA 3 (EGI): SORTING MANUAL + LAPORAN FILE I/O
 # ======================================================================
 class EgiSorting:
@@ -275,24 +343,7 @@ class EgiSorting:
         file.close()
 
 
-
 # ----------------------------------------------------------------------
-# DEMO SEMENTARA (dihapus saat digabung dengan modul Fadil)
+# PEMANGGILAN SEMENTARA (diganti saat digabung dengan modul Fadil dan Egi)
 # ----------------------------------------------------------------------
-menu = RiaMenuCircularLinkedList()
-menu.ria_tambah_menu(104, "Kopi Susu Gula Aren", "Minuman", 15000, 10)
-menu.ria_tambah_menu(102, "Es Teh Tarik", "Minuman", 12000, 8)
-menu.ria_tambah_menu(107, "Pisang Epe Cokelat Keju", "Makanan", 18000, 5)
-menu.ria_tambah_menu(101, "Jalangkote (isi 3)", "Makanan", 10000, 12)
-menu.ria_tampilkan_katalog()
-print("Jumlah node menu aktif: " + str(menu.ria_count_nodes()))
-termahal = menu.ria_cari_termahal()
-print("Menu termahal: " + termahal.nama + " (" + ria_format_rupiah(termahal.harga) + ")")
-
-keranjang = RiaUndoStack()
-keranjang.ria_push(101, "Jalangkote (isi 3)", "Makanan", 10000, 2)
-keranjang.ria_push(104, "Kopi Susu Gula Aren", "Minuman", 15000, 1)
-keranjang.ria_tampilkan_keranjang()
-item = keranjang.ria_pop()
-print("Undo: " + str(item.jumlah) + "x " + item.nama + " dibatalkan")
-keranjang.ria_tampilkan_keranjang()
+ria_jalankan_kasir_awal()
