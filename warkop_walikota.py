@@ -2,12 +2,14 @@
 # PROYEK AKHIR STRUKTUR DATA - WARKOP WALIKOTA (KELOMPOK 7)
 # ----------------------------------------------------------------------
 # PEMBAGIAN MODUL (3 ANGGOTA):
-#   Anggota 1 (Ria)   : Modul 1 - Circular Singly Linked List katalog menu
-#                       + Modul 3 Bagian A - Stack Undo
-#   Anggota 2 (Fadil) : Modul 2 - Queue Antrean Dapur
-#                       + Modul 3 Bagian B - Doubly Linked List riwayat struk
-#   Anggota 3 (Egi)   : Modul 4 - Bubble Sort (menu Z-A) +
-#                       Selection Sort (omzet terbesar) + File I/O laporan
+#   Anggota 1 (Ria)   : Modul 1 - Circular Singly Linked List (katalog
+#                       menu & stok, count_nodes, cari termahal)
+#                       + Modul 3 Bagian A - Stack (Undo item)
+#   Anggota 2 (Fadil) : Modul 2 - Queue Antrean Dapur (pesanan Makanan
+#                       diproses setelah pesanan Minuman)
+#                       + Modul 3 Bagian B - Doubly Linked List (riwayat struk)
+#   Anggota 3 (Egi)   : Modul 4 - Bubble Sort (menu Nama Z-A) +
+#                       Selection Sort (laporan Omzet Terbesar) + File I/O
 # ======================================================================
 
 
@@ -349,75 +351,118 @@ class FadilRiwayatStrukDLL:
 
 
 # ======================================================================
-# ANGGOTA 2 (FADIL): MENU DAPUR AWAL (modul Fadil saja)
+# MODUL 4 - ANGGOTA 3 (EGI): SORTING MANUAL + LAPORAN FILE I/O
+# Bubble Sort  : menu urut Nama Z-A
+# Selection Sort: transaksi urut Omzet Terbesar
 # ======================================================================
-def fadil_jalankan_dapur_awal():
-    antrean = FadilAntreanDapur()
-    riwayat = FadilRiwayatStrukDLL()
-    nomor = 1
+class EgiSorting:
+    def egi_ambil_menu(self, menu):
+        # Salin isi Circular Linked List menjadi list sementara untuk disorting
+        hasil = []
+        if menu.head is None:
+            return hasil
+        cur = menu.head
+        while True:
+            hasil.append([cur.kode, cur.nama, cur.kategori, cur.harga, cur.stok])
+            cur = cur.next
+            if cur is menu.head:
+                break
+        return hasil
 
-    while True:
-        print("\n========== DAPUR & RIWAYAT STRUK ==========")
-        print("1. Tambah pesanan contoh")
-        print("2. Lihat antrean dapur")
-        print("3. Proses pesanan dapur (dequeue)")
-        print("4. Riwayat struk (maju/mundur)")
-        print("0. Keluar")
-        pilih = ria_baca_angka("Pilih: ")
+    def egi_bubble_sort_nama_za(self, daftar):
+        n = len(daftar)
+        i = 0
+        while i < n - 1:
+            ada_tukar = False
+            j = 0
+            while j < n - 1 - i:
+                # Z-A: tukar jika nama kiri lebih kecil dari nama kanan
+                if daftar[j][1].lower() < daftar[j + 1][1].lower():
+                    temp = daftar[j]
+                    daftar[j] = daftar[j + 1]
+                    daftar[j + 1] = temp
+                    ada_tukar = True
+                j += 1
+            if ada_tukar is False:
+                break
+            i += 1
 
-        if pilih == 1:
-            print("Jenis pesanan: 1 = Makanan saja, 2 = Ada Minuman")
-            jenis = ria_baca_angka("Jenis: ")
-            total = ria_baca_angka("Total belanja: ")
-            if (jenis != 1 and jenis != 2) or total <= 0:
-                print("Input tidak valid.")
-                continue
-            ada_minuman = jenis == 2
-            ringkasan = "Pesanan contoh"
-            pesanan = FadilPesananNode(nomor, ringkasan, total, ada_minuman)
-            antrean.fadil_enqueue(pesanan)
-            riwayat.fadil_tambah_struk(nomor, ringkasan, total)
-            print("Pesanan #" + str(nomor) + " masuk antrean.")
-            nomor += 1
+    def egi_selection_sort_omzet(self, daftar):
+        # daftar berisi [no_struk, total, ringkasan]; urut total terbesar
+        n = len(daftar)
+        i = 0
+        while i < n - 1:
+            idx_maks = i
+            j = i + 1
+            while j < n:
+                if daftar[j][1] > daftar[idx_maks][1]:
+                    idx_maks = j
+                j += 1
+            if idx_maks != i:
+                temp = daftar[i]
+                daftar[i] = daftar[idx_maks]
+                daftar[idx_maks] = temp
+            i += 1
 
-        elif pilih == 2:
-            antrean.fadil_tampilkan_antrean()
+    def egi_tampilkan_menu_za(self, menu):
+        daftar = self.egi_ambil_menu(menu)
+        self.egi_bubble_sort_nama_za(daftar)
+        print("\n=== MENU URUT NAMA Z-A (Bubble Sort) ===")
+        for m in daftar:
+            print(str(m[0]) + " | " + m[1].ljust(23) + " | " +
+                  ria_format_rupiah(m[3]) + " | stok " + str(m[4]))
 
-        elif pilih == 3:
-            selesai = antrean.fadil_dequeue()
-            if selesai is None:
-                print("Antrean dapur kosong.")
-            else:
-                print("Pesanan #" + str(selesai.no_pesanan) + " selesai diproses.")
+    def egi_tutup_kasir(self, riwayat):
+        # Kumpulkan transaksi dari DLL, urutkan, simpan ke file
+        transaksi = []
+        cur = riwayat.head
+        while cur is not None:
+            transaksi.append([cur.no_struk, cur.total, cur.ringkasan])
+            cur = cur.next
+        self.egi_selection_sort_omzet(transaksi)
 
-        elif pilih == 4:
-            riwayat.fadil_tampilkan_kursor()
-            sub = input("[M]undur / [N] maju / lainnya kembali: ").strip().lower()
-            while sub == "m" or sub == "n":
-                if sub == "m":
-                    riwayat.fadil_mundur()
-                else:
-                    riwayat.fadil_maju()
-                sub = input("[M]undur / [N] maju / lainnya kembali: ").strip().lower()
+        total_omzet = 0
+        for t in transaksi:
+            total_omzet += t[1]
 
-        elif pilih == 0:
-            print("Sampai jumpa!")
-            break
+        file = open("laporan_warkop_walikota.txt", "w")
+        file.write("LAPORAN WARKOP WALIKOTA - OMZET TERBESAR\n")
+        file.write("=========================================\n")
+        urut = 1
+        for t in transaksi:
+            file.write(str(urut) + ". Struk #" + str(t[0]) + " | " +
+                       ria_format_rupiah(t[1]) + " | " + t[2] + "\n")
+            urut += 1
+        file.write("-----------------------------------------\n")
+        file.write("Jumlah transaksi : " + str(len(transaksi)) + "\n")
+        file.write("TOTAL OMZET      : " + ria_format_rupiah(total_omzet) + "\n")
+        file.close()
 
-        else:
-            print("Pilihan tidak valid.")
+        print("\n=== REKAP OMZET TERBESAR ===")
+        urut = 1
+        for t in transaksi:
+            print(str(urut) + ". Struk #" + str(t[0]) + " | " +
+                  ria_format_rupiah(t[1]))
+            urut += 1
+        print("TOTAL OMZET: " + ria_format_rupiah(total_omzet))
+        print("Laporan disimpan ke laporan_warkop_walikota.txt")
 
 
 # ======================================================================
-# ANGGOTA 1 (RIA): MENU KASIR AWAL (front-office, modul Ria saja)
+# PROGRAM UTAMA (KASIR CLI)
 # ======================================================================
-def ria_jalankan_kasir_awal():
+def ria_jalankan_kasir():
     menu = RiaMenuCircularLinkedList()
     menu.ria_tambah_menu(104, "Kopi Susu Gula Aren", "Minuman", 15000, 10)
     menu.ria_tambah_menu(102, "Es Teh Tarik", "Minuman", 12000, 8)
     menu.ria_tambah_menu(107, "Pisang Epe Cokelat Keju", "Makanan", 18000, 5)
     menu.ria_tambah_menu(101, "Jalangkote (isi 3)", "Makanan", 10000, 12)
+
     keranjang = RiaUndoStack()
+    antrean = FadilAntreanDapur()
+    riwayat = FadilRiwayatStrukDLL()
+    sorter = EgiSorting()
+    nomor_pesanan = 1
 
     while True:
         print("\n========== KASIR WARKOP WALIKOTA ==========")
@@ -425,8 +470,13 @@ def ria_jalankan_kasir_awal():
         print("2. Tambah item ke keranjang")
         print("3. Undo item terakhir")
         print("4. Lihat keranjang")
-        print("5. Info menu (jumlah node & termahal)")
-        print("0. Keluar")
+        print("5. Bayar (checkout)")
+        print("6. Lihat antrean dapur")
+        print("7. Proses pesanan dapur (dequeue)")
+        print("8. Riwayat struk (maju/mundur)")
+        print("9. Menu urut Nama Z-A")
+        print("10. Info menu (jumlah node & termahal)")
+        print("0. TUTUP KASIR")
         pilih = ria_baca_angka("Pilih: ")
 
         if pilih == 1:
@@ -462,6 +512,50 @@ def ria_jalankan_kasir_awal():
             keranjang.ria_tampilkan_keranjang()
 
         elif pilih == 5:
+            if keranjang.ria_kosong():
+                print("Keranjang kosong.")
+                continue
+            total = keranjang.ria_total()
+            keranjang.ria_tampilkan_keranjang()
+            bayar = ria_baca_angka("Uang bayar: ")
+            if bayar < total:
+                print("Uang kurang. Pembayaran dibatalkan (keranjang tetap).")
+                continue
+            ringkasan = keranjang.ria_ringkasan()
+            pesanan = FadilPesananNode(nomor_pesanan, ringkasan, total,
+                                       keranjang.ria_ada_minuman())
+            antrean.fadil_enqueue(pesanan)
+            riwayat.fadil_tambah_struk(nomor_pesanan, ringkasan, total)
+            print("LUNAS. Kembalian: " + ria_format_rupiah(bayar - total))
+            print("Pesanan #" + str(nomor_pesanan) + " masuk antrean dapur.")
+            nomor_pesanan += 1
+            keranjang.ria_kosongkan()
+
+        elif pilih == 6:
+            antrean.fadil_tampilkan_antrean()
+
+        elif pilih == 7:
+            selesai = antrean.fadil_dequeue()
+            if selesai is None:
+                print("Antrean dapur kosong.")
+            else:
+                print("Pesanan #" + str(selesai.no_pesanan) +
+                      " selesai diproses: " + selesai.ringkasan)
+
+        elif pilih == 8:
+            riwayat.fadil_tampilkan_kursor()
+            sub = input("[M]undur / [N] maju / lainnya kembali: ").strip().lower()
+            while sub == "m" or sub == "n":
+                if sub == "m":
+                    riwayat.fadil_mundur()
+                else:
+                    riwayat.fadil_maju()
+                sub = input("[M]undur / [N] maju / lainnya kembali: ").strip().lower()
+
+        elif pilih == 9:
+            sorter.egi_tampilkan_menu_za(menu)
+
+        elif pilih == 10:
             print("Jumlah node menu aktif: " + str(menu.ria_count_nodes()))
             t = menu.ria_cari_termahal()
             if t is not None:
@@ -469,75 +563,12 @@ def ria_jalankan_kasir_awal():
                       ria_format_rupiah(t.harga) + ")")
 
         elif pilih == 0:
-            print("Sampai jumpa!")
+            sorter.egi_tutup_kasir(riwayat)
+            print("Kasir ditutup. Sampai jumpa!")
             break
 
         else:
             print("Pilihan tidak valid.")
 
 
-# ======================================================================
-# MODUL 4 - ANGGOTA 3 (EGI): SORTING MANUAL + LAPORAN FILE I/O
-# ======================================================================
-class EgiSorting:
-    def egi_bubble_sort_nama_za(self, daftar):
-        # daftar berisi [kode, nama, kategori, harga, stok]
-        n = len(daftar)
-        i = 0
-        while i < n - 1:
-            ada_tukar = False
-            j = 0
-            while j < n - 1 - i:
-                # Z-A: tukar jika nama kiri lebih kecil dari nama kanan
-                if daftar[j][1].lower() < daftar[j + 1][1].lower():
-                    temp = daftar[j]
-                    daftar[j] = daftar[j + 1]
-                    daftar[j + 1] = temp
-                    ada_tukar = True
-                j += 1
-            if ada_tukar is False:
-                break
-            i += 1
-
-    def egi_selection_sort_omzet(self, daftar):
-        # daftar berisi [no_struk, total, ringkasan]; urut total terbesar
-        n = len(daftar)
-        i = 0
-        while i < n - 1:
-            idx_maks = i
-            j = i + 1
-            while j < n:
-                if daftar[j][1] > daftar[idx_maks][1]:
-                    idx_maks = j
-                j += 1
-            if idx_maks != i:
-                temp = daftar[i]
-                daftar[i] = daftar[idx_maks]
-                daftar[idx_maks] = temp
-            i += 1
-
-    def egi_simpan_laporan(self, transaksi):
-        # Urutkan omzet terbesar, lalu tulis ke file laporan
-        self.egi_selection_sort_omzet(transaksi)
-        total_omzet = 0
-        for t in transaksi:
-            total_omzet += t[1]
-
-        file = open("laporan_warkop_walikota.txt", "w")
-        file.write("LAPORAN WARKOP WALIKOTA - OMZET TERBESAR\n")
-        file.write("=========================================\n")
-        urut = 1
-        for t in transaksi:
-            file.write(str(urut) + ". Struk #" + str(t[0]) + " | Rp " +
-                       str(t[1]) + " | " + t[2] + "\n")
-            urut += 1
-        file.write("-----------------------------------------\n")
-        file.write("Jumlah transaksi : " + str(len(transaksi)) + "\n")
-        file.write("TOTAL OMZET      : Rp " + str(total_omzet) + "\n")
-        file.close()
-
-
-# ----------------------------------------------------------------------
-# PEMANGGILAN SEMENTARA (diganti saat digabung menjadi menu utama)
-# ----------------------------------------------------------------------
-fadil_jalankan_dapur_awal()
+ria_jalankan_kasir()
