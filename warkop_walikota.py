@@ -215,6 +215,84 @@ class RiaUndoStack:
 
 
 # ======================================================================
+# MODUL 2 - ANGGOTA 2 (FADIL): QUEUE ANTREAN DAPUR
+# Aturan Kelompok 7: pesanan yang SELURUH itemnya Makanan diproses
+# setelah pesanan Minuman selesai.
+# ======================================================================
+class FadilPesananNode:
+    def __init__(self, no_pesanan, ringkasan, total, ada_minuman):
+        self.no_pesanan = no_pesanan
+        self.ringkasan = ringkasan
+        self.total = total
+        self.ada_minuman = ada_minuman  # False = seluruh item Makanan
+        self.next = None
+
+
+class FadilAntreanDapur:
+    def __init__(self):
+        self.head = None  # depan antrean (keluar)
+        self.tail = None  # belakang antrean (masuk)
+
+    def fadil_kosong(self):
+        return self.head is None
+
+    def fadil_enqueue(self, node):
+        if self.head is None:
+            self.head = node
+            self.tail = node
+            return
+        if node.ada_minuman is False:
+            # Pesanan makanan murni: masuk paling belakang
+            self.tail.next = node
+            self.tail = node
+            return
+        # Pesanan yang memuat Minuman: sisipkan setelah pesanan Minuman
+        # terakhir (di depan semua pesanan makanan murni)
+        terakhir_minuman = None
+        cur = self.head
+        while cur is not None:
+            if cur.ada_minuman is True:
+                terakhir_minuman = cur
+            cur = cur.next
+        if terakhir_minuman is None:
+            node.next = self.head
+            self.head = node
+        else:
+            node.next = terakhir_minuman.next
+            terakhir_minuman.next = node
+            if terakhir_minuman is self.tail:
+                self.tail = node
+
+    def fadil_dequeue(self):
+        if self.head is None:
+            return None
+        node = self.head
+        self.head = self.head.next
+        if self.head is None:
+            self.tail = None
+        node.next = None
+        return node
+
+    def fadil_peek(self):
+        return self.head
+
+    def fadil_tampilkan_antrean(self):
+        print("\n=== ANTREAN DAPUR (depan -> belakang) ===")
+        if self.head is None:
+            print("(antrean kosong)")
+            return
+        cur = self.head
+        urut = 1
+        while cur is not None:
+            jenis = "Ada Minuman" if cur.ada_minuman else "Makanan saja"
+            print(str(urut) + ". Pesanan #" + str(cur.no_pesanan) + " [" +
+                  jenis + "] " + cur.ringkasan + " | " +
+                  ria_format_rupiah(cur.total))
+            cur = cur.next
+            urut += 1
+
+
+# ======================================================================
 # ANGGOTA 1 (RIA): MENU KASIR AWAL (front-office, modul Ria saja)
 # ======================================================================
 def ria_jalankan_kasir_awal():
@@ -344,6 +422,14 @@ class EgiSorting:
 
 
 # ----------------------------------------------------------------------
-# PEMANGGILAN SEMENTARA (diganti saat digabung dengan modul Fadil dan Egi)
+# DEMO SEMENTARA (dihapus saat digabung dengan menu utama)
 # ----------------------------------------------------------------------
-ria_jalankan_kasir_awal()
+antrean = FadilAntreanDapur()
+antrean.fadil_enqueue(FadilPesananNode(1, "2x Jalangkote (isi 3)", 20000, False))
+antrean.fadil_enqueue(FadilPesananNode(2, "1x Kopi Susu Gula Aren", 15000, True))
+antrean.fadil_enqueue(FadilPesananNode(3, "1x Pisang Epe Cokelat Keju", 18000, False))
+antrean.fadil_enqueue(FadilPesananNode(4, "2x Es Teh Tarik", 24000, True))
+antrean.fadil_tampilkan_antrean()
+selesai = antrean.fadil_dequeue()
+print("\nDiproses: Pesanan #" + str(selesai.no_pesanan))
+antrean.fadil_tampilkan_antrean()
