@@ -349,6 +349,66 @@ class FadilRiwayatStrukDLL:
 
 
 # ======================================================================
+# ANGGOTA 2 (FADIL): MENU DAPUR AWAL (modul Fadil saja)
+# ======================================================================
+def fadil_jalankan_dapur_awal():
+    antrean = FadilAntreanDapur()
+    riwayat = FadilRiwayatStrukDLL()
+    nomor = 1
+
+    while True:
+        print("\n========== DAPUR & RIWAYAT STRUK ==========")
+        print("1. Tambah pesanan contoh")
+        print("2. Lihat antrean dapur")
+        print("3. Proses pesanan dapur (dequeue)")
+        print("4. Riwayat struk (maju/mundur)")
+        print("0. Keluar")
+        pilih = ria_baca_angka("Pilih: ")
+
+        if pilih == 1:
+            print("Jenis pesanan: 1 = Makanan saja, 2 = Ada Minuman")
+            jenis = ria_baca_angka("Jenis: ")
+            total = ria_baca_angka("Total belanja: ")
+            if (jenis != 1 and jenis != 2) or total <= 0:
+                print("Input tidak valid.")
+                continue
+            ada_minuman = jenis == 2
+            ringkasan = "Pesanan contoh"
+            pesanan = FadilPesananNode(nomor, ringkasan, total, ada_minuman)
+            antrean.fadil_enqueue(pesanan)
+            riwayat.fadil_tambah_struk(nomor, ringkasan, total)
+            print("Pesanan #" + str(nomor) + " masuk antrean.")
+            nomor += 1
+
+        elif pilih == 2:
+            antrean.fadil_tampilkan_antrean()
+
+        elif pilih == 3:
+            selesai = antrean.fadil_dequeue()
+            if selesai is None:
+                print("Antrean dapur kosong.")
+            else:
+                print("Pesanan #" + str(selesai.no_pesanan) + " selesai diproses.")
+
+        elif pilih == 4:
+            riwayat.fadil_tampilkan_kursor()
+            sub = input("[M]undur / [N] maju / lainnya kembali: ").strip().lower()
+            while sub == "m" or sub == "n":
+                if sub == "m":
+                    riwayat.fadil_mundur()
+                else:
+                    riwayat.fadil_maju()
+                sub = input("[M]undur / [N] maju / lainnya kembali: ").strip().lower()
+
+        elif pilih == 0:
+            print("Sampai jumpa!")
+            break
+
+        else:
+            print("Pilihan tidak valid.")
+
+
+# ======================================================================
 # ANGGOTA 1 (RIA): MENU KASIR AWAL (front-office, modul Ria saja)
 # ======================================================================
 def ria_jalankan_kasir_awal():
@@ -478,23 +538,6 @@ class EgiSorting:
 
 
 # ----------------------------------------------------------------------
-# DEMO SEMENTARA (dihapus saat digabung dengan menu utama)
+# PEMANGGILAN SEMENTARA (diganti saat digabung menjadi menu utama)
 # ----------------------------------------------------------------------
-antrean = FadilAntreanDapur()
-antrean.fadil_enqueue(FadilPesananNode(1, "2x Jalangkote (isi 3)", 20000, False))
-antrean.fadil_enqueue(FadilPesananNode(2, "1x Kopi Susu Gula Aren", 15000, True))
-antrean.fadil_enqueue(FadilPesananNode(3, "1x Pisang Epe Cokelat Keju", 18000, False))
-antrean.fadil_enqueue(FadilPesananNode(4, "2x Es Teh Tarik", 24000, True))
-antrean.fadil_tampilkan_antrean()
-selesai = antrean.fadil_dequeue()
-print("\nDiproses: Pesanan #" + str(selesai.no_pesanan))
-antrean.fadil_tampilkan_antrean()
-
-riwayat = FadilRiwayatStrukDLL()
-riwayat.fadil_tambah_struk(1, "2x Jalangkote (isi 3)", 20000)
-riwayat.fadil_tambah_struk(2, "1x Kopi Susu Gula Aren", 15000)
-riwayat.fadil_tambah_struk(3, "1x Pisang Epe Cokelat Keju", 18000)
-riwayat.fadil_tampilkan_kursor()
-riwayat.fadil_mundur()
-riwayat.fadil_mundur()
-riwayat.fadil_maju()
+fadil_jalankan_dapur_awal()
