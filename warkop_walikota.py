@@ -293,6 +293,62 @@ class FadilAntreanDapur:
 
 
 # ======================================================================
+# MODUL 3 BAGIAN B - ANGGOTA 2 (FADIL): DOUBLY LINKED LIST RIWAYAT STRUK
+# ======================================================================
+class FadilStrukNode:
+    def __init__(self, no_struk, ringkasan, total):
+        self.no_struk = no_struk
+        self.ringkasan = ringkasan
+        self.total = total
+        self.prev = None
+        self.next = None
+
+
+class FadilRiwayatStrukDLL:
+    def __init__(self):
+        self.head = None
+        self.tail = None
+        self.kursor = None  # struk yang sedang dilihat
+
+    def fadil_tambah_struk(self, no_struk, ringkasan, total):
+        baru = FadilStrukNode(no_struk, ringkasan, total)
+        if self.head is None:
+            self.head = baru
+            self.tail = baru
+        else:
+            baru.prev = self.tail
+            self.tail.next = baru
+            self.tail = baru
+        self.kursor = self.tail
+
+    def fadil_tampilkan_kursor(self):
+        if self.kursor is None:
+            print("(belum ada riwayat struk)")
+            return
+        print("\n--- STRUK #" + str(self.kursor.no_struk) + " ---")
+        print("Item  : " + self.kursor.ringkasan)
+        print("Total : " + ria_format_rupiah(self.kursor.total))
+
+    def fadil_mundur(self):
+        if self.kursor is None:
+            print("(belum ada riwayat struk)")
+        elif self.kursor.prev is None:
+            print("Sudah di struk paling awal.")
+        else:
+            self.kursor = self.kursor.prev
+        self.fadil_tampilkan_kursor()
+
+    def fadil_maju(self):
+        if self.kursor is None:
+            print("(belum ada riwayat struk)")
+        elif self.kursor.next is None:
+            print("Sudah di struk paling akhir.")
+        else:
+            self.kursor = self.kursor.next
+        self.fadil_tampilkan_kursor()
+
+
+# ======================================================================
 # ANGGOTA 1 (RIA): MENU KASIR AWAL (front-office, modul Ria saja)
 # ======================================================================
 def ria_jalankan_kasir_awal():
@@ -433,3 +489,12 @@ antrean.fadil_tampilkan_antrean()
 selesai = antrean.fadil_dequeue()
 print("\nDiproses: Pesanan #" + str(selesai.no_pesanan))
 antrean.fadil_tampilkan_antrean()
+
+riwayat = FadilRiwayatStrukDLL()
+riwayat.fadil_tambah_struk(1, "2x Jalangkote (isi 3)", 20000)
+riwayat.fadil_tambah_struk(2, "1x Kopi Susu Gula Aren", 15000)
+riwayat.fadil_tambah_struk(3, "1x Pisang Epe Cokelat Keju", 18000)
+riwayat.fadil_tampilkan_kursor()
+riwayat.fadil_mundur()
+riwayat.fadil_mundur()
+riwayat.fadil_maju()
